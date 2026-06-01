@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MobiSoins · Console admin v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Mapbox GL JS (live maps for the Active bookings screen) -->
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+
+  <!-- Tailwind (the project's own CSS framework) -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#2B4C7E', navyDark: '#253E7D', navyTop: '#4F77B0', navyDeep: '#0B1E3F',
+              mint: '#45B39D', mintLight: '#52CBB0', mintPressed: '#2E8C7C', mintSurface: '#DEF2EC', mintText: '#0E4913',
+              sky: '#7EC8E3', skySurface: '#A9E2F3', skyTint: '#DBF1F8', pulse: '#86BD58', peach: '#E79871',
+            },
+            status: { pending: '#FF9A01', preauth: '#7EC8E3', enroute: '#2B4C7E', inprogress: '#52CBB0', completed: '#45B39D', cancelled: '#FF183F' },
+            canvas: '#FBFBFB', ink: '#2D2E2E', line: '#ECEFF3', mute: '#747677',
+          },
+          boxShadow: { card: '0 8px 32px rgba(13,13,18,0.04)', soft: '0 4px 8px rgba(13,13,18,0.04)' },
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+
+  <!-- Inlined SVG assets (avatars/logo) for offline build — defines window.__assetMap -->
+  <script src="redesign/assetmap.standalone.jsx"></script>
+
+  <!-- React + Babel (pinned) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    html, body { margin: 0; background: #FBFBFB; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { font-family: Inter, system-ui, sans-serif; }
+    * { font-feature-settings: 'cv11', 'ss01'; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-thumb { background: #d3dae3; border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #b9c3d0; background-clip: content-box; }
+    aside ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); background-clip: content-box; }
+    @keyframes mpulse { 0% { transform: scale(0.7); opacity: 0.5; } 100% { transform: scale(2.2); opacity: 0; } }
+    @keyframes pieIn { from { opacity: 0; transform: scale(0.9) rotate(-10deg); } to { opacity: 1; transform: none; } }
+    .pie-enter { animation: pieIn 0.55s cubic-bezier(0.22,0.61,0.36,1) both; transform-origin: center; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .toast-in { animation: toastIn 0.24s cubic-bezier(0.22,0.61,0.36,1) both; }
+    @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .menu-in { animation: menuIn 0.16s ease both; }
+    @keyframes routeFade { from { transform: translateY(8px); } to { transform: none; } }
+    .route-fade { animation: routeFade 0.32s cubic-bezier(0.22,0.61,0.36,1); }
+    @keyframes navbar { 0% { width: 0; opacity: 1; } 75% { width: 92%; opacity: 1; } 100% { width: 100%; opacity: 0; } }
+    .nav-progress { position: absolute; top: 0; left: 0; height: 2.5px; border-radius: 0 2px 2px 0; background: linear-gradient(90deg, #2B4C7E, #45B39D); animation: navbar 0.55s ease forwards; z-index: 5; }
+    @media (prefers-reduced-motion: reduce) { .route-fade, .nav-progress, .pie-enter, .toast-in, .menu-in { animation: none !important; } }
+    kbd { font-family: Inter, system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    /* Content canvas — faint dot-grid + soft top wash so white cards read as floating, not flat */
+    .app-canvas {
+      background-color: #FBFBFD;
+      background-image:
+        radial-gradient(120% 60% at 50% -10%, rgba(126,200,227,0.10), rgba(126,200,227,0) 60%),
+        radial-gradient(circle at 1px 1px, rgba(15,26,46,0.05) 1px, transparent 0);
+      background-size: 100% 100%, 22px 22px;
+      background-attachment: local, local;
+    }
+    /* split-pane grids (Tailwind CDN won't JIT minmax() arbitrary tracks reliably) */
+    .vq-split, .vq-docs, .bm-split { display: grid; gap: 1rem; }
+    @media (min-width: 1024px) {
+      .vq-split { grid-template-columns: 340px minmax(0, 1fr); }
+      .vq-docs { grid-template-columns: minmax(0, 1fr) 260px; }
+      .bm-split { grid-template-columns: minmax(0, 1fr) 380px; }
+    }
+    /* Mapbox popup + control styling tuned to MobiSoins */
+    .mapboxgl-popup-content { border-radius: 12px; padding: 12px; box-shadow: 0 12px 32px rgba(11,30,63,0.18); border: 1px solid #e4e4e7; }
+    .mapboxgl-popup-tip { display: none; }
+    .mapboxgl-ctrl-group { border-radius: 10px !important; box-shadow: 0 2px 8px rgba(11,30,63,0.12) !important; border: 1px solid #e4e4e7 !important; }
+    .mapboxgl-ctrl-group button { width: 30px !important; height: 30px !important; }
+    .mb-canvas .mapboxgl-canvas { border-radius: 12px; }
+  </style>
+
+  <template id="__bundler_thumbnail" data-bg-color="#0B1E3F">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="18" fill="#0B1E3F"/>
+      <rect x="30" y="30" width="40" height="40" rx="10" fill="#45B39D"/>
+      <path d="M44 50h12M50 44v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </template>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="redesign/tweaks-panel.jsx"></script>
+  <script type="text/babel" src="redesign/icons.jsx"></script>
+  <script type="text/babel" src="redesign/data.jsx"></script>
+  <script type="text/babel" src="redesign/components.jsx"></script>
+  <script type="text/babel" src="redesign/toasts.jsx"></script>
+  <script type="text/babel" src="redesign/kit.jsx"></script>
+  <script type="text/babel" src="redesign/screen_incident_report.jsx"></script>
+  <script type="text/babel" src="redesign/screen_pie.jsx"></script>
+  <script type="text/babel" src="redesign/screen_area.jsx"></script>
+  <script type="text/babel" src="redesign/screen_worklist.jsx"></script>
+  <script type="text/babel" src="redesign/sidebar.jsx"></script>
+  <script type="text/babel" src="redesign/topbar.jsx"></script>
+  <script type="text/babel" src="redesign/screen_overview.jsx"></script>
+  <script type="text/babel" src="redesign/screen_verification.jsx"></script>
+  <script type="text/babel" src="redesign/screen_bookings_map.jsx"></script>
+  <script type="text/babel" src="redesign/screen_nurse_detail.jsx"></script>
+  <script type="text/babel" src="redesign/screen_misc.jsx"></script>
+  <script type="text/babel" src="redesign/screen_spec.jsx"></script>
+  <script type="text/babel" src="redesign/screens_people.jsx"></script>
+  <script type="text/babel" src="redesign/screen_patient_detail.jsx"></script>
+  <script type="text/babel" src="redesign/screens_operations.jsx"></script>
+  <script type="text/babel" src="redesign/screens_finance.jsx"></script>
+  <script type="text/babel" src="redesign/screens_governance.jsx"></script>
+  <script type="text/babel" src="redesign/screen_maps.jsx"></script>
+  <script type="text/babel" src="redesign/app.jsx"></script>
+</body>
+</html>

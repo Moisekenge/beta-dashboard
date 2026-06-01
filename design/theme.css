@@ -1,0 +1,79 @@
+/* ============================================================
+   MobiSoins Admin Dashboard v2 — design tokens
+   Drop into src/app/globals.css. Tailwind 4 (@theme). Light theme only (MVP).
+   Brand hex values are LOCKED — do not change (shared with patient/nurse mobile app).
+   ============================================================ */
+@import 'tailwindcss';
+
+@theme {
+  /* ---- Brand (LOCKED) ---- */
+  --color-brand-navy:        #2B4C7E;  /* primary */
+  --color-brand-navyDark:    #253E7D;
+  --color-brand-navyTop:     #4F77B0;
+  --color-brand-navyDeep:    #0B1E3F;  /* sidebar base */
+  --color-brand-mint:        #45B39D;  /* success / online / positive */
+  --color-brand-mintLight:   #52CBB0;  /* IN_PROGRESS */
+  --color-brand-mintPressed: #2E8C7C;  /* primary button :hover */
+  --color-brand-mintSurface: #DEF2EC;
+  --color-brand-mintText:    #0E4913;
+  --color-brand-sky:         #7EC8E3;  /* info / secondary accent */
+  --color-brand-skySurface:  #A9E2F3;
+  --color-brand-skyTint:     #DBF1F8;  /* table row hover */
+  --color-brand-pulse:       #86BD58;
+  --color-brand-peach:       #E79871;
+
+  /* ---- Booking status (brand-mapped) ---- */
+  --color-status-pending:    #FF9A01;
+  --color-status-preauth:    #7EC8E3;
+  --color-status-enroute:    #2B4C7E;
+  --color-status-inprogress: #52CBB0;
+  --color-status-completed:  #45B39D;
+  --color-status-cancelled:  #FF183F;
+  --color-status-approved:   #45B39D;
+  --color-status-rejected:   #FF183F;
+
+  /* ---- Neutrals ---- */
+  --color-canvas:  #FBFBFB;  /* app background */
+  --color-ink:     #2D2E2E;  /* foreground */
+  --color-line:    #ECEFF3;  /* hairline border (also use zinc-200) */
+  --color-mute:    #747677;  /* muted text */
+
+  /* ---- Type ---- */
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  /* Eyebrow label: 11px / uppercase / tracking 0.12em / weight 600 / color zinc-400 */
+  /* Page title:   text-3xl (30px) / font-bold / tracking-tight */
+  /* Display:      28-32px / font-light for hero numerics */
+
+  /* ---- Spacing (4pt grid) — use Tailwind's default 1=4px scale ---- */
+
+  /* ---- Radii ---- */
+  --radius:     0.625rem;            /* 10px — buttons, inputs */
+  --radius-sm:  calc(var(--radius) - 4px);
+  --radius-md:  calc(var(--radius) - 2px);
+  --radius-lg:  var(--radius);
+  --radius-xl:  0.75rem;             /* 12px — cards (rounded-xl) */
+  --radius-full: 9999px;            /* pills, badges, toggles */
+
+  /* ---- Shadows (soft, flat-desktop sibling of the mobile app) ---- */
+  --shadow-card: 0 8px 32px rgba(13, 13, 18, 0.04);
+  --shadow-soft: 0 4px 8px  rgba(13, 13, 18, 0.04);
+  --shadow-pop:  0 12px 32px rgba(11, 30, 63, 0.16);
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 98.4%;        /* #FBFBFB */
+    --foreground: 220 5% 18%;        /* #2D2E2E */
+    --primary:    167 44% 49%;       /* mint #45B39D — signature CTA */
+    --secondary:  213 49% 33%;       /* navy #2B4C7E */
+    --muted:      220 11% 94%;       /* #ECEFF3 */
+    --muted-foreground: 215 2% 47%;  /* #747677 */
+    --accent:     173 60% 91%;       /* mint surface #DEF2EC */
+    --destructive: 350 100% 55%;     /* #FF183F */
+    --border:     213 17% 91%;
+    --ring:       167 44% 49%;       /* mint focus ring */
+    --radius:     0.625rem;
+  }
+  html, body { @apply bg-canvas text-ink antialiased; }
+  table, .tabular-nums { font-variant-numeric: tabular-nums; }
+}
